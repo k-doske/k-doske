@@ -1,0 +1,14 @@
+@page "/login"
+@model KDoske.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Вход"; }
+<header class="head"><h1>Вход</h1><i>с возвращением</i></header>
+<div class="wrap narrow">
+    <form method="post" class="form paper">
+        @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+        <label>Ник<input name="nick" value="@Model.Nick" required maxlength="20" autocomplete="username"></label>
+        <label>Пароль<input name="password" type="password" required maxlength="100" autocomplete="current-password"></label>
+        <button class="btn">Войти</button>
+        <p>Нет аккаунта? <a href="/register?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? "")">Зарегистрироваться</a><br><a href="/recover">Не помню пароль</a></p>
+    </form>
+</div>

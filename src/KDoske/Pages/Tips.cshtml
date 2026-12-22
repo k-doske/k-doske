@@ -1,0 +1,39 @@
+@page
+@model KDoske.Pages.TipsModel
+@{ ViewData["Title"] = "Советы от своих"; string[] colors = ["yellow", "green", "blue", "pink"]; }
+<header class="head"><h1>Советы от своих</h1><i>как справились другие</i></header>
+<div class="wrap">
+    <nav class="tabs" aria-label="Тема"><a href="/tips" class="@(Model.Topic is null ? "on" : null)">Все темы</a>@foreach (var p in KDoske.Content.Problems.All) { <a href="/tips?topic=@p.Slug" class="@(Model.Topic == p.Slug ? "on" : null)">@p.Title</a> }</nav>
+    @if (Model.Message is not null) { <p class="ok" role="status">@Model.Message</p> }
+    @if (Model.NeedsHelp) { <p class="urgent" role="alert">Кажется, тебе сейчас очень тяжело. Мы не стали публиковать этот текст, потому что здесь важнее живой человек. Позвони <a href="tel:150">150</a>: это бесплатно, анонимно и круглосуточно. Если есть опасность для жизни, звони <a href="tel:112">112</a>. <a href="/help">Вся помощь</a></p> }
+    <div class="split tips">
+        <section class="stickers">
+            @if (Model.Tips.Count == 0) { <div class="note yellow wide taped"><b>Советов пока нет</b>Ты уже справлялся с чем-то похожим? Напиши первым.</div> }
+            @foreach (var t in Model.Tips)
+            {
+                <article class="note @colors[t.Id % 4]"><small>@KDoske.Content.Problems.Find(t.ProblemSlug)?.Title</small><p>@t.Text</p><footer><span>@(t.Nick ?? "Без имени")</span>
+                @if (t.Mine) { <form method="post" asp-page-handler="Delete"><input type="hidden" name="id" value="@t.Id"><button class="link">Удалить</button></form> }
+                else if (t.Reported) { <span>Жалоба отправлена</span> }
+                else if (User.Identity!.IsAuthenticated) { <button type="button" class="link" data-open="report" data-id="@t.Id">Пожаловаться</button> }
+                else { <a class="link" href="/login?returnUrl=/tips">Пожаловаться</a> }</footer></article>
+            }
+        </section>
+        @if (User.Identity!.IsAuthenticated)
+        {
+            <form method="post" asp-page-handler="Add" class="form paper">
+                <h2>Поделиться советом</h2>
+                @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+                <p class="warn"><b>Нельзя писать имена и фамилии других людей</b>, телефоны и ссылки. Расскажи, что помогло тебе.</p>
+                <label>Тема<select name="topic">@foreach (var p in KDoske.Content.Problems.All) { <option value="@p.Slug" selected="@(p.Slug == (Model.FormTopic ?? Model.Topic))">@p.Title</option> }</select></label>
+                <label>Что тебе помогло<textarea name="text" required minlength="20" maxlength="600" rows="6">@Model.Text</textarea><small>От 20 до 600 знаков.</small></label>
+                <label class="check"><input type="checkbox" name="anonymous" value="true" checked> Показать без имени</label>
+                <label class="check"><input type="checkbox" name="agree" value="true" required> В тексте нет чужих имён и фамилий</label>
+                <button class="btn">Опубликовать</button>
+                <p class="small">Без имени твой ник не увидят другие ученики. Модератор сайта может узнать, с какого аккаунта пришёл совет, если на него пожалуются.</p>
+            </form>
+        }
+        else { <div class="form paper"><h2>Есть чем поделиться?</h2><p>Войди, чтобы написать совет. Ник можно будет скрыть.</p><a class="btn" href="/login?returnUrl=/tips">Войти</a></div> }
+    </div>
+</div>
+<dialog id="report" class="sheet" aria-labelledby="rep-t"><button class="x" type="button" data-close aria-label="Закрыть">×</button><h2 id="rep-t">Пожаловаться на совет?</h2><p>Пожалуйся, если совет обижает, опасен или в нём есть чужое имя. После трёх жалоб он скроется до проверки.</p>
+    <form method="post" asp-page-handler="Report" class="row"><input type="hidden" name="id"><button class="btn danger">Пожаловаться</button><button type="button" class="btn ghost" data-close>Отмена</button></form></dialog>

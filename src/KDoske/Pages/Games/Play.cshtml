@@ -1,0 +1,15 @@
+@page "/games/{kind}"
+@model KDoske.Pages.Games.PlayModel
+@{ var g = Model.Game; ViewData["Title"] = g.Title; }
+@section Scripts { <script src="~/js/games.js" asp-append-version="true" defer></script> }
+<header class="head slim"><a class="back" href="/games">Все игры</a><h1>@g.Title</h1><i>@g.Summary</i></header>
+<div class="wrap">
+    <div class="board play" id="game" data-kind="@g.Kind" data-auth="@(User.Identity!.IsAuthenticated ? "1" : "0")"><div class="board-face">
+        <div class="stage" tabindex="-1">
+            <partial name="_Icon" model="g.Kind" />
+            <h2>Правила</h2>
+            <ol class="steps">@foreach (var r in g.Rules) { <li>@r</li> }</ol>
+            <button type="button" class="btn chalky" data-start>Начать</button>
+        </div></div></div>
+    @if (Model.Best is { } best) { <p class="lead">Твой лучший результат: <b>@best</b> из 100. <a href="/rating?game=@g.Kind">Рейтинг этой игры</a></p> }
+</div>

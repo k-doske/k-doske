@@ -1,0 +1,47 @@
+@page
+@model KDoske.Pages.PlannerModel
+@{ ViewData["Title"] = "Планировщик"; var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU"); }
+<header class="head"><h1>Планировщик</h1><i>без ночных авралов</i></header>
+<div class="wrap planner">
+    <form method="post" asp-page-handler="Add" class="form paper">
+        <h2>Что нужно сделать?</h2>
+        @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+        <div class="pick"><label><input type="radio" name="kind" value="Homework" checked> Домашка</label><label><input type="radio" name="kind" value="Test"> Контрольная</label></div>
+        <label>Предмет<input name="subject" required maxlength="40" placeholder="Алгебра" value="@Model.Subject"></label>
+        <label>Что именно<input name="title" required maxlength="120" placeholder="Квадратные уравнения" value="@Model.TaskTitle"></label>
+        <label>Когда сдавать<input type="date" name="due" required min="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.Today.AddDays(90).ToString("yyyy-MM-dd")"></label>
+        <label>Сколько времени нужно<select name="minutes"><option value="30">30 минут</option><option value="60" selected>1 час</option><option value="90">1,5 часа</option><option value="120">2 часа</option><option value="180">3 часа</option><option value="240">4 часа</option><option value="360">6 часов</option></select></label>
+        <button class="btn">Разложить по дням</button>
+    </form>
+    <section>
+        <h2>План по дням</h2>
+        @if (Model.Late) { <div class="note pink wide"><b>Часть шагов осталась в прошлом</b>Ничего страшного, их можно разложить заново.<form method="post" asp-page-handler="Replan"><button class="btn">Перенести на свободные дни</button></form></div> }
+        @if (Model.Days.Count == 0) { <div class="note yellow wide taped"><b>План пуст</b>Добавь первую домашку или контрольную, и сайт разделит её на части по дням.</div> }
+        @foreach (var day in Model.Days)
+        {
+            var sum = day.Sum(x => x.Minutes);
+            <article class="day @(day.Key == Model.Today ? "today" : day.Key < Model.Today ? "past" : null)">
+                <div class="disc"><b>@day.Key.Day</b>@day.Key.ToString("MMM", ru).TrimEnd('.')</div>
+                <div><h3>@(day.Key == Model.Today ? "Сегодня" : day.Key == Model.Today.AddDays(1) ? "Завтра" : day.Key.ToString("dddd", ru)) <small>@sum мин</small></h3>
+                @if (sum > Planner.DayLimit) { <p class="small">Многовато для одного дня. Попробуй начать часть раньше или попроси помощи.</p> }
+                @foreach (var s in day)
+                {
+                    <form method="post" asp-page-handler="Toggle" class="step @(s.Done ? "done" : null)"><input type="hidden" name="id" value="@s.Id"><button aria-pressed="@(s.Done ? "true" : "false")" aria-label="@(s.Done ? "Снять отметку" : "Отметить сделанным"): @s.StudyTask!.Subject"></button><span><b>@s.StudyTask.Subject:</b> @s.StudyTask.Title<small>@s.Title, @s.Minutes мин</small></span></form>
+                }</div>
+            </article>
+        }
+        @if (Model.Tasks.Count > 0)
+        {
+            <h2>Мои задания</h2>
+            <ul class="tasks">@foreach (var t in Model.Tasks)
+            {
+                <li><div><b>@t.Subject:</b> @t.Title<small>@(t.Kind == TaskKind.Test ? "Контрольная" : "Сдать") @t.DueDate.ToString("d MMMM", ru), готово @t.Steps.Count(s => s.Done) из @t.Steps.Count</small></div>
+                <button type="button" class="btn ghost small" data-open="t-@t.Id">Удалить</button></li>
+            }</ul>
+            @foreach (var t in Model.Tasks)
+            {
+                <dialog id="t-@t.Id" class="sheet" aria-label="Удаление задания"><button class="x" type="button" data-close aria-label="Закрыть">×</button><h2>Удалить задание?</h2><p>«@t.Subject: @t.Title» исчезнет из плана.</p><form method="post" asp-page-handler="Delete" class="row"><input type="hidden" name="id" value="@t.Id"><button class="btn danger">Удалить</button><button type="button" class="btn ghost" data-close>Оставить</button></form></dialog>
+            }
+        }
+    </section>
+</div>

@@ -1,0 +1,17 @@
+@page
+@model KDoske.Pages.RatingModel
+@inject GameCatalog Catalog
+@{ ViewData["Title"] = "Рейтинг"; }
+<header class="head"><h1>Рейтинг</h1><i>здесь только ники</i></header>
+<div class="wrap">
+    <nav class="tabs" aria-label="Игра"><a href="/rating" class="@(Model.Game is null ? "on" : null)">Все игры</a>@foreach (var g in Catalog.All) { <a href="/rating?game=@g.Kind" class="@(Model.Game == g.Kind ? "on" : null)">@g.Title</a> }</nav>
+    <p>@(Model.Game is null ? "Складываем лучший результат в каждой игре, всего до 300 очков." : "Считается лучший результат, до 100 очков.") При равных очках выше тот, кто сыграл меньше раз.</p>
+    @if (Model.Rows.Count == 0) { <div class="note yellow wide taped"><b>Пока пусто</b>Сыграй первым, и твой ник появится здесь. <a href="/games">К играм</a></div> }
+    else
+    {
+        <table class="plan rate"><thead><tr><th>Место</th><th>Ник</th><th>Игр</th><th>Очки</th></tr></thead><tbody>
+        @for (var i = 0; i < Model.Rows.Count; i++) { var r = Model.Rows[i]; if (i >= 50 && r.Nick != User.Identity!.Name) { continue; }
+            <tr class="@(r.Nick == User.Identity!.Name ? "me" : null)"><td>@(i + 1)</td><td>@r.Nick @if (r.Nick == User.Identity.Name) { <em>это ты</em> }</td><td>@r.Played</td><td><b>@r.Points</b></td></tr> }
+        </tbody></table>
+    }
+</div>

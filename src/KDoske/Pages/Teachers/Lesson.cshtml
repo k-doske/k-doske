@@ -1,0 +1,21 @@
+@page "/teachers/{slug}"
+@model KDoske.Pages.Teachers.LessonModel
+@{ var p = Model.Problem; var l = p.Lesson; ViewData["Title"] = "Классный час: " + p.Title; var from = 0; var story = KDoske.Content.Stories.All.FirstOrDefault(s => s.ProblemSlug == p.Slug); }
+<header class="head"><a class="back" href="/teachers">Все планы</a><h1>@p.Title</h1><i>классный час, @l.Minutes минут</i></header>
+<div class="wrap lesson">
+    <div class="row noprint"><button type="button" class="btn" data-print>Распечатать план</button>@if (story is not null) { <a class="btn ghost" href="/stories/@story.Id">История для класса</a> }<a class="btn ghost" href="/problems/@p.Slug">Страница для ученика</a></div>
+    <div class="ruled">
+        <section><small>Цель</small><p>@l.Goal</p></section>
+        <section><small>Подготовить</small><p>@l.Prepare</p></section>
+    </div>
+    <h2>Ход занятия</h2>
+    <table class="plan"><thead><tr><th>Время</th><th>Этап</th><th>Что делаем</th></tr></thead><tbody>
+        @foreach (var s in l.Stages) { <tr><td>@from–@(from += s.Minutes) мин</td><td><b>@s.Title</b></td><td>@s.Text</td></tr> }
+    </tbody></table>
+    <h2>Вопросы для обсуждения</h2>
+    <ol class="steps">@foreach (var q in l.Questions) { <li>@q</li> }</ol>
+    <h2>После занятия</h2><p>@l.Finish</p>
+    <h2>Памятка для класса</h2>
+    <ul class="dots">@foreach (var s in p.Steps.Take(4)) { <li>@s</li> }</ul>
+    <p class="small">Помощь: контакт-центр 111, линия доверия 150, экстренная служба 112. Материал сайта «К доске» не заменяет работу психолога.</p>
+</div>

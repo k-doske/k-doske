@@ -1,0 +1,11 @@
+@page "/stories/{id}"
+@model KDoske.Pages.Stories.PlayModel
+@{ var s = Model.Story; ViewData["Title"] = s.Title; }
+@section Scripts { <script src="~/js/story.js" asp-append-version="true" defer></script> }
+<header class="head slim"><a class="back" href="/stories">Все истории</a><h1>@s.Title</h1><i>@s.Short</i></header>
+<div class="wrap">
+    <div class="board story" id="story" data-id="@s.Id" data-problem="@s.ProblemSlug"><div class="board-face"><partial name="_Icon" model="s.ProblemSlug" />
+        <div class="stage" aria-live="polite" tabindex="-1"></div></div></div>
+    <noscript><p class="urgent">Для истории нужен JavaScript. Включи его в браузере.</p></noscript>
+</div>
+<script type="application/json" id="story-data">@Html.Raw(Model.Json)</script>

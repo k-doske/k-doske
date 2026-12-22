@@ -1,0 +1,12 @@
+@page
+@model KDoske.Pages.ModerationModel
+@{ ViewData["Title"] = "Проверка советов"; }
+<header class="head"><h1>Проверка</h1><i>советы с жалобами</i></header>
+<div class="wrap">
+    @if (Model.Tips.Count == 0) { <div class="note green wide taped"><b>Всё проверено</b>Новых жалоб нет.</div> }
+    @foreach (var t in Model.Tips)
+    {
+        <article class="paper form"><small>@KDoske.Content.Problems.Find(t.ProblemSlug)?.Title, автор @t.User!.Nick, жалоб: @t.Reports.Count, @(t.Hidden ? "скрыт" : "виден всем")</small><p>@t.Text</p>
+        <form method="post" class="row"><input type="hidden" name="id" value="@t.Id"><button class="btn" asp-page-handler="Keep">Оставить на сайте</button><button class="btn danger" asp-page-handler="Remove">Удалить навсегда</button></form></article>
+    }
+</div>

@@ -1,0 +1,44 @@
+@page
+@section Scripts { <script src="~/js/board.js" asp-append-version="true" defer></script> }
+<section class="hero">
+    <h1 class="poster" aria-label="К доске"><span aria-hidden="true">К ДОСКЕ</span></h1>
+    <p class="hero-side">Сайт о школьных<br>проблемах и о том,<br>как их решать</p>
+    <div class="board" id="board">
+        <div class="board-face">
+            <div class="board-text" aria-hidden="true"><b>Что сегодня не решается?</b><span>Напиши или нарисуй здесь мелом</span></div>
+            <canvas id="chalk" aria-label="Школьная доска для рисования мелом"></canvas>
+        </div>
+        <div class="tray" role="toolbar" aria-label="Мел и губка">
+            <button type="button" class="chalk c-white on" data-color="#F8F7EE" aria-label="Белый мел" aria-pressed="true"></button>
+            <button type="button" class="chalk c-yellow" data-color="#FFE27A" aria-label="Жёлтый мел" aria-pressed="false"></button>
+            <button type="button" class="chalk c-pink" data-color="#FFB8C6" aria-label="Розовый мел" aria-pressed="false"></button>
+            <button type="button" class="chalk c-blue" data-color="#A9D4F5" aria-label="Голубой мел" aria-pressed="false"></button>
+            <button type="button" class="sponge" data-erase aria-pressed="false">Губка</button>
+            <button type="button" class="wipe" data-clear>Стереть всё</button>
+        </div>
+    </div>
+    <a class="note yellow taped hero-note" href="/problems">не знаешь,<br>с чего начать?<br><u>выбери тему</u></a>
+</section>
+<section class="motto"><b>Сначала шаг</b><i>потом оценка</i></section>
+<section class="cells four">
+    <a href="/problems" class="cell"><small>01</small><h2>Проблемы</h2><p>Восемь ситуаций и шаги к каждой.</p><span class="tag yellow">Найти свою</span></a>
+    <a href="/stories" class="cell"><small>02</small><h2>Истории</h2><p>Твой выбор меняет конец.</p><span class="tag pink">Сделать выбор</span></a>
+    <a href="/planner" class="cell"><small>03</small><h2>Планировщик</h2><p>Подготовка разложится по дням.</p><span class="tag green">Составить план</span></a>
+    <a href="/teachers" class="cell"><small>04</small><h2>Учителю</h2><p>Готовые планы классного часа.</p><span class="tag blue">Открыть планы</span></a>
+</section>
+<section class="wrap">
+    <h2 class="big">Зачем этот сайт школе</h2>
+    <p class="lead">Ученик находит свою ситуацию и понимает, что делать сегодня. Учитель и психолог берут ту же тему и проводят по ней классный час.</p>
+    <div class="who">
+        <article><h3>Ученику</h3><p>Понятные шаги, истории и игры, чтобы попробовать разные ответы без риска. Планировщик спасает от ночи перед контрольной.</p><a href="/problems">Выбрать проблему</a></article>
+        <article><h3>Учителю</h3><p>Восемь планов на урок: цель, этапы по минутам, вопросы для обсуждения. Каждый можно распечатать.</p><a href="/teachers">Подготовить классный час</a></article>
+        <article><h3>Психологу</h3><p>Истории с выбором подходят для разговора в группе: класс голосует, а потом обсуждает последствия.</p><a href="/stories">Взять историю</a></article>
+        <article><h3>Родителям</h3><p>Как заметить проблему, что сказать и к кому пойти в школе вместе с ребёнком.</p><a href="/help#parents">Прочитать</a></article>
+    </div>
+</section>
+<section class="torn">
+    <div class="wrap split">
+        <div><h2 class="big">Игры, где тренируешься, а не сдаёшь</h2><p>Распредели вечер перед контрольной, ответь у доски и потренируй память. Лучшие результаты попадают в рейтинг.</p><a class="btn chalky" href="/games">Играть</a></div>
+        <div class="trio"><a href="/games/night"><partial name="_Icon" model='"night"' />Ночь перед контрольной</a><a href="/games/board"><partial name="_Icon" model='"board"' />Ответ у доски</a><a href="/games/memory"><partial name="_Icon" model='"memory"' />Шпаргалка для мозга</a></div>
+    </div>
+</section>

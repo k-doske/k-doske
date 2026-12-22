@@ -1,0 +1,21 @@
+@page "/register"
+@model KDoske.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "Регистрация"; }
+<header class="head"><h1>Регистрация</h1><i>@(Model.Code is null ? "только ник и пароль" : "готово!")</i></header>
+<div class="wrap narrow">
+    @if (Model.Code is not null)
+    {
+        <div class="form paper"><h2>Запиши секретный код</h2><p>Он нужен, если забудешь пароль. Мы покажем его только один раз.</p><p class="code">@Model.Code</p><a class="btn" href="@Model.ReturnUrl">Код записан, дальше</a></div>
+    }
+    else
+    {
+        <form method="post" class="form paper">
+            @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl">
+            <label>Ник<input name="nick" value="@Model.Nick" required minlength="3" maxlength="20" autocomplete="username"><small>Его увидят другие в рейтинге. Не пиши настоящую фамилию, класс и номер школы.</small></label>
+            <label>Пароль<input name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password"><small>Не меньше 8 знаков.</small></label>
+            <button class="btn">Создать аккаунт</button>
+            <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+        </form>
+    }
+</div>

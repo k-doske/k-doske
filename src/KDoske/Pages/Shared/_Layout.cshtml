@@ -1,0 +1,46 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Anti
+@inject AccountService Accounts
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    bool On(string p) => p == "/" ? path == "/" : path.StartsWith(p);
+    (string Url, string Title)[] nav = [("/", "Главная"), ("/problems", "Проблемы"), ("/stories", "Истории"), ("/games", "Игры"),
+        ("/planner", "Планировщик"), ("/tips", "Советы от своих"), ("/teachers", "Учителю"), ("/rating", "Рейтинг"), ("/help", "Помощь"), ("/profile", "Профиль")];
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string t ? t + " — К доске" : "К доске — школьные проблемы и как их решать")</title>
+    <meta name="description" content="Сайт о школьных проблемах и о том, как их решать: шаги, истории с выбором, игры, планировщик и материалы для классного часа.">
+    <meta name="csrf" content="@Anti.GetAndStoreTokens(Context).RequestToken">
+    <meta name="theme-color" content="#17362D">
+    <link rel="icon" href="~/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/fonts/fonts.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top">
+    <a class="logo" href="/">К доске</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span><b class="sr">Меню</b></button>
+    <nav id="nav" aria-label="Разделы">
+        @foreach (var (url, title) in nav)
+        {
+            <a href="@url" class="@(On(url) ? "on" : null)" aria-current="@(On(url) ? "page" : null)">@title</a>
+        }
+        @if (Accounts.IsModerator(User))
+        {
+            <a href="/moderation" class="@(On("/moderation") ? "on" : null)">Проверка</a>
+        }
+    </nav>
+</header>
+<main id="main">@RenderBody()</main>
+<footer class="foot">
+    <div><b class="logo">К доске</b><p>Сайт о школьных проблемах и о том, как их решать. Учебный проект.</p></div>
+    <p>Сайт не заменяет психолога. Если тебе очень плохо или страшно, открой раздел <a href="/help">«Помощь»</a> или позвони <a href="tel:150">150</a> или <a href="tel:111">111</a>.</p>
+</footer>
+</body>
+</html>

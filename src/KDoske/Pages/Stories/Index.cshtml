@@ -1,0 +1,15 @@
+@page
+@model KDoske.Pages.Stories.IndexModel
+@{ ViewData["Title"] = "Истории"; }
+<header class="head"><h1>Истории</h1><i>что скажешь ты?</i></header>
+<div class="wrap">
+    <p class="lead">Ты попадаешь в ситуацию и выбираешь, что сказать или сделать. У каждой истории три конца. Герои и события придуманы.</p>
+    <div class="cards two">
+        @foreach (var s in KDoske.Content.Stories.All)
+        {
+            var seen = Model.Seen.GetValueOrDefault(s.Id);
+            <a class="card cut @s.Color" href="/stories/@s.Id"><small>@s.Number</small><partial name="_Icon" model="s.ProblemSlug" /><h2>@s.Title</h2><p>@s.Short</p>
+                @if (User.Identity!.IsAuthenticated) { <span class="count">Концов открыто: @seen из @s.Endings.Length</span> }</a>
+        }
+    </div>
+</div>

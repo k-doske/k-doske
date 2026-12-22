@@ -1,0 +1,23 @@
+@page
+@{ ViewData["Title"] = "Проблемы"; }
+<header class="head"><h1>Проблемы</h1><i>что происходит и что делать</i></header>
+<div class="wrap">
+    <p class="lead">Выбери то, что похоже на твою ситуацию. Сначала покажем один маленький шаг, а подробности откроются дальше.</p>
+    <div class="cards">
+        @foreach (var p in KDoske.Content.Problems.All)
+        {
+            <button type="button" class="card cut @p.Color" data-open="d-@p.Slug"><small>@p.Number</small><partial name="_Icon" model="p.Slug" /><h2>@p.Title</h2><p>@p.Short</p></button>
+        }
+    </div>
+</div>
+@foreach (var p in KDoske.Content.Problems.All)
+{
+    <dialog id="d-@p.Slug" class="sheet" aria-labelledby="t-@p.Slug">
+        <button class="x" type="button" data-close aria-label="Закрыть">×</button>
+        <h2 id="t-@p.Slug">@p.Title</h2>
+        <p>@p.Short</p>
+        <div class="note @p.Color"><b>Первый шаг</b>@p.First</div>
+        @if (p.Urgent) { <p class="urgent">Если тебе угрожает опасность, звони <a href="tel:112">112</a>.</p> }
+        <div class="row"><a class="btn" href="/problems/@p.Slug">Все шаги</a><button type="button" class="btn ghost" data-close>Закрыть</button></div>
+    </dialog>
+}

@@ -1,0 +1,19 @@
+@page "/problems/{slug}"
+@model KDoske.Pages.Problems.DetailsModel
+@{ var p = Model.Problem; ViewData["Title"] = p.Title; var story = KDoske.Content.Stories.All.FirstOrDefault(s => s.ProblemSlug == p.Slug); }
+<header class="head"><a class="back" href="/problems">Все проблемы</a><h1>@p.Title</h1><i>@p.Short</i></header>
+<div class="wrap">
+    @if (p.Urgent) { <p class="urgent">Тебе угрожают или бьют? Не жди. Иди к ближайшему взрослому или звони <a href="tel:112">112</a>, а поддержку можно получить по номеру <a href="tel:150">150</a>.</p> }
+    <div class="note wide @p.Color taped"><b>Первый шаг на сегодня</b>@p.First</div>
+    <div class="ruled">
+        <section><small>01</small><h2>Как это выглядит</h2><ul class="dots">@foreach (var s in p.Signs) { <li>@s</li> }</ul></section>
+        <section><small>02</small><h2>Что делать по шагам</h2><ol class="steps">@foreach (var s in p.Steps) { <li>@s</li> }</ol></section>
+        <section><small>03</small><h2>Чего не делать</h2><ul class="cross">@foreach (var s in p.Avoid) { <li>@s</li> }</ul></section>
+        <section><small>04</small><h2>К кому обратиться</h2><ul class="dots">@foreach (var s in p.People) { <li>@s</li> }</ul><p><a href="/help">Телефоны и помощь</a></p></section>
+    </div>
+    <nav class="row next" aria-label="Что дальше">
+        @if (story is not null) { <a class="btn" href="/stories/@story.Id">История «@story.Title»</a> }
+        <a class="btn ghost" href="/tips?topic=@p.Slug">Советы по этой теме</a>
+        <a class="btn ghost" href="/teachers/@p.Slug">План для учителя</a>
+    </nav>
+</div>

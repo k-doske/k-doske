@@ -1,0 +1,24 @@
+@page
+@model KDoske.Pages.ProfileModel
+@inject GameCatalog Catalog
+@{ ViewData["Title"] = "Профиль"; var s = Model.Stats; }
+<header class="head"><h1>@User.Identity!.Name</h1><i>твоя страница</i></header>
+<div class="wrap">
+    <div class="nums"><div><b>@s.Points</b>очков в рейтинге</div><div><b>@s.GamesPlayed</b>игр сыграно</div><div><b>@s.Endings</b>концов историй открыто</div><div><b>@s.StepsDone</b>шагов плана сделано</div></div>
+    <h2 class="big">Лучшие результаты</h2>
+    <div class="bars">@foreach (var g in Catalog.All) { var b = s.Best.GetValueOrDefault(g.Kind); <a href="/games/@g.Kind"><span>@g.Title</span><progress max="100" value="@b"></progress><b>@b</b></a> }</div>
+    <h2 class="big">Достижения</h2>
+    <p>Получено @s.Achievements.Count(a => a.Earned) из @s.Achievements.Count.</p>
+    <ul class="medals">@foreach (var a in s.Achievements) { <li class="@(a.Earned ? "got" : null)"><partial name="_Icon" model='"grades"' /><b>@a.Title</b><span>@a.How</span><em>@(a.Earned ? "Получено" : "Пока нет")</em></li> }</ul>
+    <div class="row">
+        <form method="post" asp-page-handler="Logout"><button class="btn ghost">Выйти</button></form>
+        <button type="button" class="btn ghost danger" data-open="del">Удалить аккаунт</button>
+    </div>
+    @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+</div>
+<dialog id="del" class="sheet" aria-labelledby="del-t">
+    <button class="x" type="button" data-close aria-label="Закрыть">×</button>
+    <h2 id="del-t">Удалить аккаунт?</h2><p>Вместе с ним навсегда удалятся результаты, планы и советы.</p>
+    <form method="post" asp-page-handler="Delete" class="form"><label>Пароль для подтверждения<input name="password" type="password" required autocomplete="current-password"></label>
+        <div class="row"><button class="btn danger">Удалить навсегда</button><button type="button" class="btn ghost" data-close>Оставить</button></div></form>
+</dialog>

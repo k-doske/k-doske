@@ -1,0 +1,13 @@
+@page
+@inject GameCatalog Catalog
+@{ ViewData["Title"] = "Игры"; string[] colors = ["blue", "yellow", "green"]; var n = 0; }
+<header class="head"><h1>Игры</h1><i>здесь можно ошибаться</i></header>
+<div class="wrap">
+    <p class="lead">Потренируйся там, где за ошибку ничего не будет. @if (!User.Identity!.IsAuthenticated) { <text>Играть можно и без входа, но в рейтинг попадают только результаты из <a href="/login?returnUrl=/games">аккаунта</a>.</text> }</p>
+    <div class="cards three">
+        @foreach (var g in Catalog.All)
+        {
+            <a class="card cut @colors[n]" href="/games/@g.Kind"><small>0@(++n)</small><partial name="_Icon" model="g.Kind" /><h2>@g.Title</h2><p>@g.Summary</p></a>
+        }
+    </div>
+</div>

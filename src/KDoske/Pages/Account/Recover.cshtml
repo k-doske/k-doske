@@ -1,0 +1,20 @@
+@page "/recover"
+@model KDoske.Pages.Account.RecoverModel
+@{ ViewData["Title"] = "Новый пароль"; }
+<header class="head"><h1>Новый пароль</h1><i>по секретному коду</i></header>
+<div class="wrap narrow">
+    @if (Model.NewCode is not null)
+    {
+        <div class="form paper"><h2>Пароль изменён</h2><p>Старый код больше не работает. Запиши новый:</p><p class="code">@Model.NewCode</p><a class="btn" href="/profile">Код записан, дальше</a></div>
+    }
+    else
+    {
+        <form method="post" class="form paper">
+            @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+            <label>Ник<input name="nick" value="@Model.Nick" required maxlength="20" autocomplete="username"></label>
+            <label>Секретный код<input name="code" required maxlength="20" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
+            <label>Новый пароль<input name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password"></label>
+            <button class="btn">Сменить пароль</button>
+        </form>
+    }
+</div>

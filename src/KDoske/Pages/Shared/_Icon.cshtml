@@ -1,0 +1,16 @@
+@model string
+<svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+@switch (Model)
+{
+    case "board": <path d="M6 8h52v30H6zM13 17h20M13 25h12M13 31h16M20 38l-6 18M44 38l6 18" /><circle cx="45" cy="22" r="5" /> break;
+    case "tests": <path d="M14 5h26l10 10v44H14zM40 5v10h10M21 27l4 4 7-8M21 43l4 4 7-8M38 29h6M38 45h6" /> break;
+    case "lastminute": <circle cx="32" cy="35" r="22" /><path d="M32 21v14l9 6M12 12l7-6M52 12l-7-6" /> break;
+    case "bullying": <path d="M32 5l22 8v17c0 14-9 24-22 29C19 54 10 44 10 30V13zM23 31l7 7 12-14" /> break;
+    case "teacher": <path d="M5 8h34v22H20l-8 8v-8H5zM45 22h14v22h-6v8l-9-8H27v-8M13 16h18M13 23h11" /> break;
+    case "newcomer": <path d="M8 58V6h30v52M4 58h56M31 32v3M46 18v14M39 25h14" /> break;
+    case "sleep": case "night": <path d="M50 39A23 23 0 1 1 27 12a18 18 0 0 0 23 27zM42 8h10L42 20h10" /> break;
+    case "grades": <path d="M32 6l8 17 18 2-13 13 3 19-16-9-16 9 3-19L6 25l18-2z" /> break;
+    case "memory": <path d="M6 14l22-6 8 32-22 6zM34 14l22 4-7 38-24-5M16 22l9-2M19 32l9-2" /> break;
+    case "phone": <path d="M14 8l10-2 5 13-7 5c3 8 8 13 16 17l6-7 13 6-3 11C32 56 8 32 14 8z" /> break;
+}
+</svg>
