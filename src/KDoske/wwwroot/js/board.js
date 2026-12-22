@@ -57,10 +57,11 @@ for (const t of tools) t.addEventListener('click', () => {
   for (const o of tools) { o.classList.toggle('on', o === t); o.setAttribute('aria-pressed', o === t); }
 });
 document.querySelector('[data-clear]').addEventListener('click', () => {
-  canvas.animate([{ opacity: 1 }, { opacity: 0 }], 300).onfinish = () => {
+  canvas.animate([{ opacity: 1 }, { opacity: 0 }], 300);
+  setTimeout(() => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     localStorage.removeItem(KEY); board.classList.remove('used');
-  };
+  }, 290);
 });
 if (localStorage.getItem(KEY)) board.classList.add('used');
 fit();
