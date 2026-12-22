@@ -22,7 +22,7 @@ window.kd = {
   async swap(stage, ...nodes) {
     stage.classList.remove('enter'); stage.classList.add('leave');
     await kd.wait(200);
-    stage.replaceChildren(...nodes);
+    stage.replaceChildren(...nodes.filter(n => n != null));
     stage.classList.remove('leave'); stage.classList.add('enter');
     stage.focus({ preventScroll: true });
   }
