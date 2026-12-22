@@ -2,14 +2,19 @@
 #:property JsonSerializerIsReflectionEnabledByDefault=true
 // Сквозная проверка живого сайта: dotnet run tests/smoke/smoke.cs -- http://localhost:5180 [ник_модератора]
 // Создаёт аккаунты со случайными паролями и в конце сам их удаляет.
+// --keep=файл   оставить аккаунты и записать их в файл (не класть в репозиторий)
+// --alive=файл  проверить, что оставленные аккаунты ещё входят
+// --clean=файл  удалить оставленные аккаунты
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-var site = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5180";
-var moderator = args.Length > 1 ? args[1] : null;
+string? Option(string name) => args.FirstOrDefault(x => x.StartsWith(name + "="))?[(name.Length + 1)..];
+var plain = args.Where(x => !x.StartsWith("--")).ToArray();
+var site = plain.Length > 0 ? plain[0].TrimEnd('/') : "http://localhost:5180";
+var moderator = plain.Length > 1 ? plain[1] : null;
 int ok = 0, bad = 0;
 void Check(string name, bool pass, string? info = null)
 {
@@ -19,6 +24,20 @@ void Check(string name, bool pass, string? info = null)
 var tag = Guid.NewGuid().ToString("N")[..6];
 var users = new List<Client>();
 var watch = Stopwatch.StartNew();
+
+if ((Option("--alive") ?? Option("--clean")) is { } saved)
+{
+    foreach (var line in File.ReadAllLines(saved))
+    {
+        var u = new Client(site) { Nick = line.Split('\t')[0], Password = line.Split('\t')[1] };
+        Check("Вход " + u.Nick, (await u.Login()).Url.EndsWith("/profile"));
+        if (Option("--clean") is null) continue;
+        await u.Form("/profile", "/profile?handler=Delete", new() { ["password"] = u.Password });
+        Check("Удалён " + u.Nick, (await new Client(site) { Nick = u.Nick, Password = u.Password }.Login()).Html.Contains("не подходят"));
+    }
+    Console.WriteLine($"\nПройдено {ok}, не пройдено {bad}");
+    return bad;
+}
 
 // 1. Страницы
 var guest = new Client(site);
@@ -125,8 +144,13 @@ if (moderator is not null)
 }
 
 // 8. Уборка: аккаунты удаляются вместе со всеми данными
-foreach (var u in users) await u.Form("/profile", "/profile?handler=Delete", new() { ["password"] = u.Password });
-Check("Удалённый аккаунт исчез из рейтинга и советов", !(await guest.Get("/rating")).Html.Contains(a.Nick) && !(await guest.Get("/tips")).Html.Contains(tag));
+if (Option("--keep") is { } keep)
+    File.WriteAllLines(keep, users.Select(u => u.Nick + "\t" + u.Password));
+else
+{
+    foreach (var u in users) await u.Form("/profile", "/profile?handler=Delete", new() { ["password"] = u.Password });
+    Check("Удалённый аккаунт исчез из рейтинга и советов", !(await guest.Get("/rating")).Html.Contains(a.Nick) && !(await guest.Get("/tips")).Html.Contains(tag));
+}
 Console.WriteLine($"\nПройдено {ok}, не пройдено {bad}, время {watch.Elapsed.TotalSeconds:0} с");
 return bad;
 
